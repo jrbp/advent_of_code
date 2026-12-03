@@ -16,7 +16,8 @@
             n (+ n 1)))
     @{} ids))
 
-(defn extreme-n [order n args]
+(defn extreme-n [order args &opt n]
+  (default n 3)
   (defn _rf [accum el]
     (var _el el)
     (eachp [ii ael] accum
@@ -37,10 +38,17 @@
     [path (required :file)]
     (def in (parse-input path))
     (def cnts (counts in))
-    (pp cnts)
-    (def common (extreme-n (byval > cnts) 3 (keys cnts)))
-    (def rare (extreme-n (byval < cnts) 3 (keys cnts)))
-    (pp common)
-    (pp (* ;common))
-    (pp rare)
-    (pp (* ;rare))))
+    (def common (extreme-n (byval > cnts) (keys cnts) 3))
+    (print "Part 1: " (* ;common))
+    (def rare (extreme-n (byval < cnts) (keys cnts) 3))
+    (print "Part 2: " (* ;rare))))
+
+(use judge)
+(deftest "examples"
+  (def ex-path "../../inputs/d01/example")
+  (def ex-in (parse-input ex-path))
+  (def ex-cnts (counts ex-in))
+  (def common (extreme-n (byval > ex-cnts) (keys ex-cnts) 3))
+  (test (* ;common) 186276)
+  (def rare (extreme-n (byval < ex-cnts) (keys ex-cnts) 3))
+  (test (* ;rare) 193050))
