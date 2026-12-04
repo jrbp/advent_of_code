@@ -2,14 +2,14 @@
 
 (def c2d {"r" 0 "o" 1 "y" 2 "g" 3 "b" 4 "v" 5})
 
-(defn parse-input [path]
+(defn parse-input [inp]
   (def input-peg
     (comptime
       (peg/compile
         ~{:color (<- (set "roygbv"))
           :dest (cmt :color ,|(c2d $))
           :main (some :dest)})))
-  (peg/match input-peg (slurp path)))
+  (peg/match input-peg inp))
 
 (defn steplength [dest pos]
   (match (mod (- dest pos) 6)
@@ -45,25 +45,29 @@
       (def nv (get dests nk))
       @[nv ;(order! (array/remove dests nk) nv)])))
 
+(defn maxdist [cnts]
+  (var accum 0)
+  (var cur 0)
+  (eachp [ii d] (order! (keys cnts))
+    (+= accum (steplength d cur))
+    (set cur d)
+    (+= accum (* (- (cnts d) 1) (steplength d cur))))
+  accum)
+
 (cmd/main
   (cmd/fn
     [path (required :file)]
-    (def in (parse-input path))
-    (def dist (measure in))
-    (print "Part 1: " dist)
-    (def cnts (counts in))
-    (def ordr (order! (keys cnts)))
-    # (def maxdist ())
-    ))
+    (def in (-> path slurp parse-input))
+    (print "Part 1: " (measure in))
+    (print "Part 2: " (-> in counts maxdist))))
 
 (use judge)
 (deftest "examples-p1"
-  (test (->> "../../inputs/d02/example_0" parse-input measure) 11)
-  (test (->> "../../inputs/d02/example_1" parse-input measure) 30)
-  (test (->> "../../inputs/d02/example_2" parse-input measure) 35))
+  (test (-> "roygbv" parse-input measure) 11)
+  (test (-> "vbgyor" parse-input measure) 30)
+  (test (-> "vvvvvv" parse-input measure) 35))
 
-# (deftest "examples-p2"
-#   (test (->> "../../inputs/d02/example_0" parse-input measure) 11)
-#   (test (->> "../../inputs/d02/example_1" parse-input measure) 30)
-#   (test (->> "../../inputs/d02/example_2" parse-input measure) 35))
-
+(deftest "examples-p2"
+  (test (-> "vrvbvg" parse-input counts maxdist) 33)
+  (test (-> "groovyyoyo" parse-input counts maxdist) 55)
+  (test (-> "roygbvroygbvroygbv" parse-input counts maxdist) 103))
