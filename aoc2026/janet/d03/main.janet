@@ -1,10 +1,21 @@
 (import cmd)
 
+# (defn asbytes [&args]
+#   (var accum (int/u64 0))
+#   (eachp [i t] args
+#     )
+#   accum
+#   )
+# had to leave
 (defn parse-input [inp]
   (def input-peg
     (comptime
       (peg/compile
-        '{:main (some 1)})))
+        ~{:tile (set ".#")
+          :pts (at-most 64 :tile)
+          :bytes (cmt :pts ,asbytes)
+          :ln (* (<- (some :bytes)) "\n")
+          :main (some :ln)})))
   (peg/match input-peg inp))
 
 (cmd/main
